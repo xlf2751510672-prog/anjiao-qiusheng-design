@@ -37,7 +37,7 @@
 
 ## TAB-FACILITIES · 设施八要素表
 
-严格按建造系统八列：`facility_id` · `footprint`（`INT-FOOTPRINT`）· `build_cost[]` · `work_s` · `drive` · `inputs[]` · `cycle_s` · `outputs[]` · `wear_layer`（L1/L2/L3）· 附加 `exposure_delta` · `category`（`INT-FOOTPRINT` 与建造 §2.1.1 六类）。
+严格按建造系统八列：`facility_id` · `footprint`（`INT-FOOTPRINT`）· `build_cost[]` · `work_s` · `drive` · `inputs[]` · `cycle_s` · `outputs[]` · `wear_layer`（L1/L2/L3）· 附加 `exposure_delta` · `category`（`INT-FOOTPRINT` 与 `21-building` 第 91.1.1 节「设施分类」 六类）。
 
 ## TAB-CREATURES · 生物表
 

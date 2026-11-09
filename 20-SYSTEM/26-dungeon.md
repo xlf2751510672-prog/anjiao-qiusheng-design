@@ -15,10 +15,10 @@
 |---|---|
 | `INT-ZONE-DIFFICULTY` | ✅ `[已定]`（`OPEN-0009` 结 · `ADR-0001`）→ 地牢层级难度梯度可正式设计 |
 | `INT-GAME-DAY` | ✅ `[已定]` 48 min（`OPEN-0002` 结 · `ADR-0005`）→ 远征天数有基准 |
-| `INT-WEIGHT-CAP` / `INT-SLOT` | 重量轨 ✅ `[已定]`（`ADR-0004`）；体积格 ⚠ `OPEN-0005`（撤离决策核心变量） |
-| `INT-RARITY-LADDER` | ⚠ `OPEN-0004`（战利品分层） |
-| `INT-DIE-ROLL` | ⚠ `OPEN-0079`（生成与掉落） |
-| `INT-EXPOSURE` / `INT-SANITY` | `[待定]`/`[已定]`（地牢内理智压力与特殊生物可见性） |
+| `INT-WEIGHT-CAP` / `INT-SLOT` | 重量轨 ✅ `[已定]`（`OPEN-0003` 结 · `ADR-0004`）；容器归属 ✅ `[已定]`（`OPEN-0005` 结：归 `24-equip-item` 定义）；**体积轨首版不实装**（随三件套 `[待实装期]` 顺延 · `OPEN-0133`）→ 撤离决策首版**只按重量轨**建模 |
+| `INT-RARITY-LADDER` | ✅ `[已定]`（`OPEN-0004` 结 · `ADR-0009`）→ 战利品分层有档位基准 |
+| `INT-DIE-ROLL` | ✅ `[已定]`（`OPEN-0079` 结 · `ADR-0003` 升级已接受 + `ADR-0017`：契约立项、数值留实装期）→ 掉落随机性统一走此入口 |
+| ~~`INT-EXPOSURE`~~ / `INT-SANITY` | ❌ `INT-EXPOSURE` 已作废（`ADR-0007`/`ADR-0012` · `OPEN-0072` ❌作废），本稿不得再引用；`INT-SANITY` `[已定]`（地牢内理智压力与特殊生物可见性只写该池贡献值，日增封顶见 `INV-05`） |
 
 ## 2. 迁入映射
 

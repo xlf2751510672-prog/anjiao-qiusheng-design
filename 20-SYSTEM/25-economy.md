@@ -15,9 +15,9 @@
 |---|---|---|
 | `INT-PRICE-BUY` | 买入 = 原价值 × (1 − 魅力调整值/25)，最低 6 折 | `[已定]` v1.6 |
 | `INT-PRICE-SELL` | 卖出 = 原价值 ÷ 2 | `[已定]`，适用范围 `[待定]` `OPEN-0032` |
-| `INT-RESTAURANT-PREMIUM` | 餐馆溢价 ×1.6 | `[待定]` `OPEN-0052` |
-| `INT-BLACK-MARKET` | 黑市交易桌 | `[待定]` `OPEN-0040`/`OPEN-0106` |
-| `INT-DEMAND-DRIFT` | 枯竭 → 收购价浮动 | `[待定]` `OPEN-0071` |
+| `INT-RESTAURANT-PREMIUM` | 餐馆溢价 ×1.6 | `[待立项]`（`OPEN-0210` 降级批）`OPEN-0052` |
+| `INT-BLACK-MARKET` | 黑市交易桌 | `[待立项]`（`OPEN-0210` 降级批）`OPEN-0040`/`OPEN-0106` |
+| `INT-DEMAND-DRIFT` | 枯竭 → 收购价浮动 | `[待立项]`（`OPEN-0210` 降级批）`OPEN-0071` |
 | 使用 `INT-RARITY-LADDER` | 稀有度到基准价的映射 | ⚠ `OPEN-0004`（待拍板） |
 | 使用 `INT-WEIGHT-CAP` | 按重量/体积计价的商品口径 | ✅ `[已定·双轨]`（`OPEN-0003` 结 · `ADR-0004`） |
 | 使用 `INT-ATTR-MOD`(CHA) | 魅力对价格的作用 | `[已定]` |
