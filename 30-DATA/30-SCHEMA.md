@@ -54,7 +54,7 @@
 
 ## TAB-EQUIPMENT · 装备表（武器/护甲/工具，待装备系统填）
 
-`equip_id` · `slot`（穿戴部位，`OPEN-0097`）· `ac_bonus` · `damage_dice` · `properties[]`（引用 `13-combat` 术语）· `str_req` · `stealth_disadv` · `weight_kg` · `rarity` · `durability` · `spoils`
+`equip_id` · `slot`（穿戴部位，`OPEN-0097` ✅已决：**13 槽位维持**、颈槽与护符槽**拆开**（颈管保暖防护、护符管功能法术），护甲轻中重仍按 `INT-TIER` 分档；权威见 `52-OPEN` 与 `24-equip-item` 第 1.1 节「十三个槽位」`[已定]`〔2026-11-11 状态同步：原只挂 ⚠ 号未记结论〕）· `ac_bonus` · `damage_dice` · `properties[]`（引用 `13-combat` 术语）· `str_req` · `stealth_disadv` · `weight_kg` · `rarity` · `durability` · `spoils`
 
 ## TAB-ASSETS · 呈现资产绑定表（★第八类表，`ADR-0026` 执行 `OPEN-0218` 选项 A）
 
