@@ -228,7 +228,7 @@
 | `INT-SPELL-SLOT` | 法术位数量表与恢复规则；半施法者四舍五入 | `[已定]`，校准 `OPEN-0021` |
 | `INT-CONCENTRATION` | 同时仅一个专注，受击/昏迷的中断判定 | `[已定]`（定义体见 `40-INTERFACE` 第七节「体检补立项」）；与装备/料理的叠加口径归 `FORM-STACK-01`（`OPEN-0100` ✅ 结 · `ADR-0017`） |
 | `INT-SPELL-DC` | 法术豁免 DC 计算 | `[已定]` |
-| `INT-RING-TIER` | 偏高阶 4/5/6、偏低阶 1/2/3 | `[已定]`，奇数环位歧义 `OPEN-0025` |
+| `INT-RING-TIER` | 偏高阶 4/5/6、偏低阶 1/2/3 | `[已定]`，奇数环位归偏高（`OPEN-0025` ✅ 结 · `ADR-0018`；定义体见 40-INTERFACE 第七节 / 12-character 第 3.5.4 节） |
 | `INT-SPELL-COOLDOWN` | 单法术独立冷却体系 | `[已定]`（v1.5/v1.6 修订） |
 | 使用 `INT-ATTR-MOD` | 施法属性调整值 | 归 `12-character` |
 

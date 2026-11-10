@@ -43,11 +43,11 @@
 
 `creature_id` · `name` · `biome` · `danger`（Ⅰ–Ⅴ，依 `INT-ZONE-DIFFICULTY` ✅）· `size`（`INT-BODY-SIZE`）· `hp` · `ac` · `damage_dice` · `hostility`（`INT-HOSTILITY`）· `yield_total_kg`（依 `INT-WEIGHT-CAP` 重量轨 ✅）· `drops[]`（`TAB-ITEMS` 行 ID + 数量 + 概率，概率列走 `INT-DIE-ROLL`）· `respawn_days`（依 `INT-GAME-DAY` ✅48 min）· `notes`
 
-## TAB-SPELLS · 法术表（从母文档 §4.7/4.8/4.9 迁入，620 行）
+## TAB-SPELLS · 法术表（从母文档 第 4.7/4.8/4.9 章 迁入，620 行）
 
 `spell_id` · `name` · `level`（0–6）· `casting_time_s` · `range` · `duration` · `concentration`(bool) · `save_or_attack`（`INT-SPELL-DC`）· `damage`（表达式，交 `INT-DAMAGE-PIPELINE`）· `damage_type`（`INT-DAMAGE-TYPE`）· `vigor_cost` · `cooldown_s`（`INT-SPELL-COOLDOWN`）· `upcast_note` · `class_list[]` · `ip_status`（SRD / 需改名 / 已改名，对应 `OPEN-0017`）
 
-## TAB-FOOD · 食物与 buff 表（从食物系统 §6 的 52 道迁入）
+## TAB-FOOD · 食物与 buff 表（从食物系统 第 6 章 的 52 道迁入）
 
 `food_id` · `name` · `tier`（工艺档位）· `hunger_recover` · `sanity_recover` · `buff_id`（→ buff 定义）· `slots` · `weight_kg` · `shelf_life` · `raw_risk` · `ingredients[]` · `facility_id` · `price_gold`
 
