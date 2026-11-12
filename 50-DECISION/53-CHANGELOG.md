@@ -5,6 +5,32 @@
 
 ---
 
+## 2026-11-12 · 第二十八批（数据层欠账批：《需求层完善 1.0》第二部分 A1–A8 + B2/B4/B5 执行落库 → `ADR-0029`）
+
+> 授权：用户 2026-11-12 指令「处理第二部分问题，缺失的内容自行补充（可参照饥荒/DND5e），可同时调整需求层与系统层文档」。本批为**纯执行批**：建表、拆表、补 ID、留痕，**未修改任何既有已定数值**；源稿未给值留 ⛔ 接缝不猜值。
+
+| 日期 | 文档 | 涉及 ID | 改了什么 | 为什么 |
+|---|---|---|---|---|
+| 2026-11-12 | `30-DATA/30-SCHEMA.md` | TAB-ITEMS/TAB-FOOD/TAB-EQUIPMENT | v2→v2.1：四处陈旧表述修正；spoils/shelf_life 驱动列声明（食物以 shelf_life 为权威）；装备表补列 material_tier/cw/wp/sc/obtain；末尾六项 checklist 勾选（脚本化） | A1；OPEN-0131/0005/0004/0006 已决、INT-QUALITY-TIER 四档、OPEN-0008 执行 |
+| 2026-11-12 | `30-DATA/33-items-{food-a/b,material-a/b/c/d,equip,consumable}.md`（新建 8 文件） | TAB-ITEMS 1267 行 | 物品总索引建成：生态掉落/植物/家畜/矿点/奇物/特殊生物/食物稿/建造中间件/装备/消耗品全注册；source_refs/use_refs 行 ID 化 | A2；七表引用网中心，跨表检查前置 |
+| 2026-11-12 | `30-DATA/34-facilities.md`（新建） | TAB-FACILITIES 126 行 | 124 张图纸逐张有行 + 8.2 节产能模式 2 行；wear_layer 仅 L2/L3；exposure_delta 不出现；tier 按附录A | A3；21-building 第 4 节 + 附录A |
+| 2026-11-12 | `30-DATA/37-creatures-*.md`（新建 10 文件） | TAB-CREATURES 162 行 | 七群系 110 + 地牢 25 + 特殊 12 + 家畜 15；战斗数值按 INT-BODY-SIZE 推导式；drops 概率留 ⛔OPEN-0139 | A4；23-ecology 第 3–12 节 |
+| 2026-11-12 | `30-DATA/38-recipes-food.md`、`39-food.md`（新建） | TAB-RECIPES 63 / TAB-FOOD 63 / BUFF-* 12 | 60+3 道逐道有行；恢复量取源稿实点；工艺档/科技档两轴；ingredients 211 处引用全注册 | A5；22-food 第 6 节 + 第 4.3 节 |
+| 2026-11-12 | `30-DATA/31-spells-*.md`（5 文件）+ README | TAB-SPELLS 283 条 | 逐行补 spell_id（SP-环-英名）；牧师视图 86 条同 ID；ip_status 全 SRD；README 改 [阶段二完成] | A6；OPEN-0017 ✅、OPEN-0206 仍开放不补新法术 |
+| 2026-11-12 | `30-DATA/40-equipment.md`、`41-consumables.md`（新建）；`36a/36b/35/32` 头部 | TAB-EQUIPMENT 217 / CONS-* 46 | 装备按 v2.1 列契约拆出（EQ-A-139/EQ-B-78）；消耗品效果扩展表；四分册加阶段二状态与行 ID 命名空间 | A7；OPEN-0008 执行；分册保留全文权威 |
+| 2026-11-12 | `tools/gen_tables.py`、`tools/check_refs.py`（新建） | — | 生成管线（可复跑）+ 跨表六项检查脚本，首跑退出码 0 | A8；30-SCHEMA checklist 脚本化 |
+| 2026-11-12 | `40-INTERFACE.md` 待立项清单 | INT-HOSTILITY/INT-GATHER-METHOD | 取值域"夜袭"→"夜行敌对"；降级理由"刀具钩子未闭合"标注已失效（OPEN-0041/0195 ✅） | B4；陈旧表述清理 |
+| 2026-11-12 | `23-ecology.md` 第 1.5 节、`22-food.md` 第 2.4 节 | OPEN-0234 | 基地卫生"腐坏尸体→每晚扣理智"两处复述作废留痕（原文保留） | B5；用户裁定取消基地卫生，本次授权留痕 |
+| 2026-11-12 | `15-class.md` Lv7、`12-character.md` 敏捷行 | OPEN-0235 | 先攻半句/先攻词作废留痕；"被偷袭时 AC +2"保留 | B5；用户裁定取消先攻，本次授权留痕 |
+| 2026-11-12 | `50-DECISION/52-OPEN.md` | OPEN-0239/0240（新立） | R 组两号：食谱恢复量公式复算 48 道差异；upcast_note 列残留矛盾。计数 198→200（161/7/32） | R12；建表取证不静默择一 |
+| 2026-11-12 | `50-DECISION/51-ADR/ADR-0029.md`（新建） | — | 本批执行记录 | R14 |
+
+> **影响检查回执（R14 第三份）**：本批触碰 `TAB-ITEMS/TAB-RECIPES/TAB-FACILITIES/TAB-CREATURES/TAB-SPELLS/TAB-FOOD/TAB-EQUIPMENT` 七表与 `INT-SPOILAGE-MODEL`（驱动列声明）、`INT-WARMTH/INT-WETNESS/INT-SC-TRAILEFFECT`（补列引用）、`INT-QUALITY-TIER`（四档对齐）。按 01-IMPACT 矩阵复查下游：第二层 `63-table-mapping`（列映射需同步 v2.1 补列五件，行数据可导入）、`61-enums`（无新枚举需求）、`04-BACKLOG` B6 行（行数据上游就绪）。**已检查 7 个下游 ID，其中 1 处需同步修改（第二层 63 的补列映射，归该层下一批）**。需求层系统稿零规则改动（仅 B5 作废留痕与 B4 状态清理）。
+>
+> **公式复算差异清单（OPEN-0239 证据，48 道）**：Z01 2vs10 / Z02 2vs9 / Z03 6vs11 / Z06 8vs12 / D02 12vs15 / D03 14vs15 / D05 7vs14 / D06 7vs10 / D08 9vs10 / D09 8vs9 / D10 17vs18 / D13 18vs17 / D14 16vs18 / C01 21vs17 / C03 8vs11 / C04 21vs24 / C06 28vs27 / C07 12vs18 / C08 21vs20 / C09 20vs21 / C12 26vs27 / C13 28vs26 / C14 19vs17 / S01 31vs27 / S02 31vs26 / S03 31vs26 / S04 27vs32 / S05 28vs30 / S06 35vs24 / S07 40vs32 / S08 29vs33 / S09 40vs33 / S11 30vs31 / S12 18vs22 / S13 31vs27 / P01 16vs12 / P02 14vs11 / P03 16vs13 / P07 5vs8 / P09 14vs13 / P10 14vs19 / P12 13vs8 / L02 24vs21（公式值 vs 源稿值；复算口径：首食单调 ×1.00、辅料 ×0.3、工艺倍率按层，未含保存 −20%/−30% 等工艺修正）。**表值一律取源稿实点，未动。**
+
+---
+
 ## 2026-11-12 · 第二十七批（用户采纳《需求层完善 1.0》全部建议 → `ADR-0028` 十六条一次性落库）
 
 > 📐 **同批审计补漏（第二十七批·补）**：落库后按建议书逐条审计，发现 **5 处被指派方/消费方未落字**，本批补齐（**均为回指与归属声明，零新数值、零规则改动**）：
