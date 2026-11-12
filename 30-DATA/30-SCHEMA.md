@@ -46,7 +46,7 @@
 
 ## TAB-SPELLS · 法术表（从母文档 第 4.7/4.8/4.9 章 迁入，620 行）
 
-`spell_id` · `name` · `level`（0–6）· `casting_time_s` · `range` · `duration` · `concentration`(bool) · `save_or_attack`（`INT-SPELL-DC`）· `damage`（表达式，交 `INT-DAMAGE-PIPELINE`）· `damage_type`（`INT-DAMAGE-TYPE`）· `vigor_cost` · `cooldown_s`（`INT-SPELL-COOLDOWN`）· `upcast_note` · `class_list[]` · `ip_status`（SRD / 需改名 / 已改名，对应 `OPEN-0017`）
+`spell_id` · `name` · `level`（0–6）· `casting_time_s` · `range` · `duration` · `concentration`(bool) · `save_or_attack`（`INT-SPELL-DC`）· `damage`（表达式，交 `INT-DAMAGE-PIPELINE`）· `damage_type`（`INT-DAMAGE-TYPE`）· `vigor_cost` · `cooldown_s`（`INT-SPELL-COOLDOWN`）· `upcast_note`（★**恒空、永不填值**：升环机制已取消 `14-magic 第 4.6 节`，`OPEN-0240` 结 → `ADR-0030` D-15 保留列位加标注，零改动收敛）· `class_list[]` · `ip_status`（SRD / 需改名 / 已改名，对应 `OPEN-0017`）· `release_first`(bool)（★**首发实装标记**：`OPEN-0206` 结 → `ADR-0030` D-6，首发 50 条核心=true，其余 233 条=false；清单见 `31-spells-README`）
 
 ## TAB-FOOD · 食物与 buff 表（从食物系统 第 6 章 的 52 道迁入）
 

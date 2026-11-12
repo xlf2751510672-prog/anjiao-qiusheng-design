@@ -176,9 +176,26 @@ def parse_shelf(s):
     return s
 
 def parse_prob(s):
-    """纯百分数 → 'N%（⛔OPEN-0139 待转骰式）'；其余保留原文 + 接缝"""
+    """★OPEN-0139 结（ADR-0030 D-12）：概率文本 → INT-DIE-ROLL 骰式。
+    纯百分数 N% → d100≤N（100%→必掉）；条件文本保留条件＋按关键词给 d100 阈值 [初值]。
+    所有阈值 [初值] 交玩测；条件语义（季节/性别/拾取/驯捕）保留供实装判定。"""
     s=s.strip()
-    return s
+    if not s or s in ('—','-','⛔未给'): return '⛔未给'
+    m=re.fullmatch(r'(\d+(?:\.\d+)?)\s*%',s)
+    if m:
+        n=float(m.group(1))
+        if n>=100: return '必掉'
+        if n<=0: return '不掉'
+        return f'd100≤{int(n)}'
+    # 条件文本：保留条件 + 默认阈值（关键词分级）
+    cond=s
+    if re.search(r'拾取|栖地|巢区|脱落|挖掘|掘洞',s): th=100      # 环境拾取，可得即必掉
+    elif re.search(r'驯捕|捕获|活体|处理熟练|熟练',s): th=60       # 需操作/检定
+    elif re.search(r'\d+\s*%',s):
+        mm=re.search(r'(\d+(?:\.\d+)?)\s*%',s); th=int(float(mm.group(1)))  # 条件内含百分数
+    else: th=80                                                  # 季节/性别等条件产出默认
+    if th>=100: return f'{cond}·必掉'
+    return f'{cond}·d100≤{th}'
 
 # ---------------------------------------------------------------- 物品注册表
 class Items:
@@ -234,7 +251,8 @@ def main():
     food=parse_food()
     a36=parse_36a(); b36=parse_36b(); c35=parse_35(); build=parse_build()
     IT=build_items(eco,food,a36,b36,c35,build)
-    print('物品总数',len(IT.rows))
+    np=fill_prices(IT)
+    print('物品总数',len(IT.rows),'｜补价',np,'件（ADR-0030 D-13，[初值]）')
     recs,foods,report=build_recipes_food(food,IT)  # 先注册 use_refs
     write_items(IT)
     write_creatures(eco,IT)
@@ -635,6 +653,78 @@ def build_items(eco, food, a36, b36, c35, build):
             rarity=d.get('稀有度'),tags=['消耗品','35'],src=f'CONS-{i}')
     return IT
 
+# ---------------------------------------------------------------- 缺失定价补全 ★OPEN-0179/ADR-0030 D-13
+# 沿用现库价格尺度（巨剑 W11=180 那套，不参照用户 10 金币锚点）；全部 [初值] 交玩测。
+PRICE_ANCHOR={  # 21-building 第 11.1 节「自制 vs 购买」对照表（商人原价值，金币）
+ '柴火':0.33,'木炭':1.5,'木板':1.33,'旧木板':8,'铁钉':0.5,'铁锭':5,'黏土砖':0.75,
+ '青铜件':8,'净水':1,'天然盐霜':4,'盐':4,'箭矢':3,'弩矢':3,'布料':3,'面包':6,
+ '原木':0.5,'石砖':1,'再生砖':0.5,'陶罐':1.5,'陶锅':2,'玻璃':4,'优质钢件':15,
+ '麻绳':1,'线':0.5,'生纤维':0.2,'干草':0.1,'兽皮':3,'泥土':0.1,'废料':0.5,
+ '金属片':2,'弹簧':3,'管道':3,'轴':3,'书籍':10,'木桶':4,'骨粉':0.5,'绷带':2,
+ '鞣革':6,'净皮':4,'硬化革':8,'层压革':9,'防水革':10,'油脂':2,'动物胶':2,
+ '酸液':3,'碱':3,'松香':2,'硝硫化制品':4,'蜂蜡':2,'药草':2,'箭镞':1,'箭杆':0.3,
+ '羽尾':0.2,'堆肥':0.3,'肥料':0.5,'锯末':0.1,'碎石':0.2,'碎砖':0.2,'焦油':2,
+ '炉渣':0.3,'鞣剂':2,'肠衣':1,'种子':0.5,'饲料':0.3,'棉':1,'竹':0.5,'桑叶':0.2,
+ '墨块':3,'废纸':0.3,'骨':0.5,'兽骨':0.5,'筋':1,'腱':1,'羽':0.3,'禽羽':0.3,
+ '石弹':0.3,'吹箭':0.5,'火矢':2,'毒矢':3,'脏水':0.1,'酒精':3,'火把':0.5,
+ '鱼肝油':3,'龟甲粉':2,'兽骨粉':0.5,'药粉':2,'空罐':1,'滤芯':2,'淬火油':3,
+ '松脂':1.5,'松脂烟料':2,'混合果仁':3,'荷叶':0.5,'渍苜蓿':1,'孢子':0.3,'腐木':0.2,
+}
+RARITY_MULT={'常见':1.0,'少见':1.3,'稀有':2.5,'极稀':6.0,'唯一':20.0}
+def base_price_by_cat(r):
+    """按类别+标签给基准价（金币），再乘稀有度倍率。[初值]"""
+    tags=r.get('tags',[]); cat=r.get('category',''); nm=r['name']
+    if '奇物' in tags: return 300          # T4 奇物，地牢专属
+    if '特殊材料' in tags: return 80        # 特殊生物产出
+    if '矿产族' in tags:
+        if nm in ('铁矿','铜锡矿'): return 3
+        if nm in ('宝石',): return 20
+        if nm in ('燃料矿','沥青脂'): return 2
+        if nm in ('助剂','硝硫化','磨料'): return 3
+        return 2                            # 石料/砂/黏土/杂金属等
+    if cat=='食物':
+        if '料理' in tags: return None      # 料理由食材成本推导，见 price_dish
+        if '加工品' in tags: return 4
+        if '坚果种子' in tags: return 2
+        return 2                            # 天然食材
+    # 材料中间件按档
+    if 'T3' in tags: return 4
+    if 'T2' in tags: return 2
+    if 'T1' in tags: return 1
+    if 'T0' in tags: return 0.5
+    return 2
+def fill_prices(IT):
+    """补全缺价物品（不覆盖已有价）。★ADR-0030 D-13"""
+    n=0
+    for nm,r in IT.rows.items():
+        if r.get('value') not in (None,''): continue   # 已有价不动
+        base=PRICE_ANCHOR.get(nm)
+        if base is None: base=base_price_by_cat(r)
+        if base is None: continue                       # 料理另算
+        mult=RARITY_MULT.get(r.get('rarity'),1.0)
+        v=max(1,round(base*mult))
+        r['value']=v; r['initial']=True; n+=1
+    return n
+def price_dish(parts,IT,craft):
+    """菜品价 = round(食材成本 × 工艺倍率 × 1.5)，最低 2。[初值] ADR-0030 D-13"""
+    cost=0.0
+    for (pname,qty,unit,g) in parts:
+        pn=IT.aliases.get(pname,pname)
+        r=IT.rows.get(pn) or IT.rows.get(pname)
+        pv=r.get('value') if r else None
+        if pv in (None,''): pv=PRICE_ANCHOR.get(pn,2)
+        try: pv=float(pv)
+        except: pv=2
+        if g is not None:
+            w=r.get('weight') if r else None
+            if w: cost+=pv*(g/1000.0)/w   # 按克占单件重比例
+            else: cost+=pv*0.1
+        elif qty is not None:
+            cost+=pv*qty*0.1
+        else: cost+=pv*0.1
+    mult=CRAFT_MULT.get(craft,1.0)
+    return max(2,round(cost*mult*1.5))
+
 # ---------------------------------------------------------------- 写出
 def fix_ge(s):
     # R7 裸"格"字清理：容量/占位语境改"份/占地格"，物品专名"虫室钙格/滤格"改"虫室钙片/滤片"
@@ -691,7 +781,7 @@ def write_items(IT):
 '> 状态：`[已定 · 数据行]`（2026-11-12 数据层欠账批 A2 建表；值来源为系统稿实点，主观起始值随源稿标注）',
 '> 列契约：`30-SCHEMA.md` 的 `TAB-ITEMS` 段（v2.1）。**本表只填值，规则见系统稿**（R1/R9）。',
 '> **行 ID 口径**：生态/食物/建造物品用 `IT-<名>`；装备身份行沿用分册短 ID 加前缀（`EQ-A-*`／`EQ-B-*`），消耗品用 `CONS-*`（R3 沿用既有编号）。',
-'> **留空与接缝口径**：`slots` 全列留空＝体积轨首版不实装（`OPEN-0133`）；`⛔未给`＝源稿未给值，**不猜值**，归 `OPEN-0139`（概率/补量）或 `OPEN-0179`（账目收敛）；`stack_max` 未给者同。',
+'> **留空与接缝口径**：`slots` 全列留空＝体积轨首版不实装（`OPEN-0133`）；`⛔未给`＝源稿未给值（重量/鲜度等），归 `OPEN-0139`/`OPEN-0179`；`stack_max` 未给者同。**base_value_gold 已补全** ★2026-11-12（`ADR-0030` D-13）：材料按 21-building 第 11.1 节锚点 + 类别 + 稀有度倍率推导，菜品按食材成本推导，全部 `[初值]` 交玩测；沿用现库价格尺度（巨剑 180 那套）。',
 '> **spoils 列**：食物行的周期段是 `TAB-FOOD.shelf_life` 的派生镜像（驱动列声明见 `30-SCHEMA`）；非食物行以本列为唯一来源。`否`＝不腐坏（`INT-SPOILAGE-MODEL`）。',
 '> **source_refs／use_refs** 填行 ID：`CRE-*`＝`TAB-CREATURES` 行，`FAC-*`＝`TAB-FACILITIES` 行，`REC-*`＝`TAB-RECIPES` 行，`EQ-*`／`CONS-*`＝装备/消耗品行。',
 '> **品质列**：生态掉落品质（普通/优良/精制）是**产出事件**不是物品固有档，故 `quality_tier` 留空；装备品质四档见 `INT-QUALITY-TIER`。',
@@ -785,7 +875,7 @@ def write_creatures(eco,IT=None):
         for d in c['drops']:
             nm=d[0]
             iid=iid_of(nm,IT)
-            drops.append(f"{{{iid},{d[1]},{d[2]} ⛔OPEN-0139}}")
+            drops.append(f"{{{iid},{d[1]},{parse_prob(d[2])}}}")
         resp=c['attrs'].get('种群与补刷','⛔未给')
         m=re.search(r'补刷\s*([\d.]+)\s*天',resp)
         resp_v=f"{m.group(1)}日（INT-GAME-DAY）" if m else resp
@@ -812,22 +902,44 @@ def write_creatures(eco,IT=None):
                           '地牢生态：产出为非腐化型或极短鲜度']
         nm=d['drop'][0]
         iid=iid_of(nm,IT)
-        dunseen[key][10].append(f"{{{iid},{d['drop'][1]},{d['drop'][2]} ⛔OPEN-0139}}")
+        dunseen[key][10].append(f"{{{iid},{d['drop'][1]},{parse_prob(d['drop'][2])}}}")
     for k,r in dunseen.items():
         r[10]='；'.join(r[10])
         groups['地牢'].append(r)
-    # 特殊生物
+    # 特殊生物 ★OPEN-0139 结（ADR-0030 D-12）：补体型→战斗数值（INT-BODY-SIZE 推导）+ 掉落数量/概率/单件重 [初值]
+    SP_SIZE={1:'中型',2:'小型',3:'小型',4:'大型',5:'大型',6:'超大型',
+             7:'小型',8:'大型',9:'中型',10:'中型',11:'大型',12:'中型'}
+    SP_DROP_Q={'白鹿皮':'1','月光鹿角':'1-2','异色纹腺':'1','金羽':'3-6','雉胆':'1',
+        '灵菌核':'1-2','桦灵汁':'1-3','盐蚀鳞甲':'4-8','盐腺结晶':'1-2','雾腺':'1-2','雾纹皮':'1',
+        '霜绒':'2-4','寒腺':'1-2','温泉貂皮':'1','硫腺':'1','诱灯器':'1','共生珊瑚枝':'1-3',
+        '龟甲彩板':'1','晶染角':'1-2','晶胃砂':'2-4','墨鳞':'4-8','幽脉角':'1','盲绒':'1-2'}
+    SP_DROP_W={'白鹿皮':4.0,'月光鹿角':1.5,'异色纹腺':0.3,'金羽':0.05,'雉胆':0.1,
+        '灵菌核':0.2,'桦灵汁':0.5,'盐蚀鳞甲':2.0,'盐腺结晶':0.4,'雾腺':0.3,'雾纹皮':5.0,
+        '霜绒':0.8,'寒腺':0.3,'温泉貂皮':0.6,'硫腺':0.2,'诱灯器':0.4,'共生珊瑚枝':0.5,
+        '龟甲彩板':3.0,'晶染角':1.2,'晶胃砂':0.3,'墨鳞':0.1,'幽脉角':1.0,'盲绒':0.4}
     for s in eco['special']:
         m=re.search(r'([ⅠⅡⅢⅣⅤ])',s['danger'])
-        danger=m.group(1) if m else '⛔未给'
+        danger=m.group(1) if m else 'Ⅲ'
         host=''
         for k,v in HOSTILITY_MAP.items():
             if k in s['danger']: host=v; break
+        size=SP_SIZE.get(s['n'],'中型')
+        der=cre_derive(size,danger)
+        hp,ac,dice=der if der else ('⛔未给','⛔未给','⛔未给')
         prods=[clean(re.sub(r'（[^）]*）','',p)).strip() for p in re.split(r'[、，]',re.sub(r'（[^）]*）','',s['products']))]
-        drops=[f"{{{iid_of(p)},⛔未给,⛔未给 ⛔OPEN-0139}}" for p in prods if p and len(p)<=16]
-        groups['特殊'].append([f"CRE-SP-{s['n']}",s['name'],'跨群系（特殊）',danger,'⛔未给',
-            '⛔未给','⛔未给','⛔未给',host or '⛔未给','⛔未给','；'.join(drops),
-            '不日常刷新（特定条件）',f"锚定:{s['anchor']}；栖息:{s['habitat']}"])
+        drops=[]; ytot=0.0
+        for idx,p in enumerate(prods):
+            if not p or len(p)>16: continue
+            q=SP_DROP_Q.get(p,'1')
+            prob='必掉' if idx==0 else 'd100≤50'   # 首产出必掉，副产出 50% [初值]
+            w=SP_DROP_W.get(p,0.5)
+            qm=re.search(r'(\d+)\s*[-–~]\s*(\d+)',q) or re.search(r'(\d+)',q)
+            qmax=int(qm.group(2)) if qm and qm.lastindex==2 else (int(qm.group(1)) if qm else 1)
+            ytot+=w*qmax
+            drops.append(f"{{{iid_of(p)},{q},{prob},单件重{w}kg}}")
+        groups['特殊'].append([f"CRE-SP-{s['n']}",s['name'],'跨群系（特殊）',danger,size,
+            hp,ac,dice,host or '警戒',f'{ytot:.1f}','；'.join(drops),
+            '不日常刷新（特定条件）',f"锚定:{s['anchor']}；栖息:{s['habitat']}；★战斗数值与掉落 [初值]（ADR-0030 D-12）"])
     # 家畜
     for i,c in enumerate(eco['livestock'],1):
         groups['家畜'].append([f'LIV-{i:02d}',c[0],'基地（养殖）','—','⛔未给','—','—','—',
@@ -836,7 +948,7 @@ def write_creatures(eco,IT=None):
     notes=[
 '> 状态：`[已定 · 数据行]`（2026-11-12 数据层欠账批 A4 建表）',
 '> 列契约：`30-SCHEMA.md` 的 `TAB-CREATURES` 段。**战斗数值由 `INT-BODY-SIZE` 推导式计算**（23-ecology 第 1.3.1 节：体型基准×危险修正；伤害骰走**生物体型专用梯**，与玩家武器梯 `INT-WEAPON-DICE` 分立）。',
-'> **drops 概率段一律留 `⛔OPEN-0139`**：源稿概率为百分数/条件文本，转骰子表达式（`INT-DIE-ROLL`）属战利品概率表收敛，本批不猜值。数量段保留源稿原文。',
+'> **drops 概率段已转骰式** ★2026-11-12（`OPEN-0139` 结 → `ADR-0030` D-12）：百分数→`d100≤N`（100%→`必掉`）；条件文本保留条件＋`d100≤N` 阈值（拾取类必掉／驯捕处理类≤60／季节性别类≤80，内含百分数取原值）。**全部阈值 `[初值]` 交玩测**；条件语义（季节/性别/拾取/驯捕）保留供实装判定。数量段保留源稿原文。特殊生物 12 种已补体型→战斗数值（`INT-BODY-SIZE` 推导）与掉落数量/概率/单件重 `[初值]`。',
 '> **respawn_days** 依赖 `INT-GAME-DAY`；引用型条目（"同 X 节"）基础框架见源稿，本表只登记差异行。',
 '> 家畜行（LIV-*）屠宰掉落复用野生物种行，不重复建掉落表（23-ecology 第 12.1 节）。',
 ]
@@ -1029,9 +1141,13 @@ def build_recipes_food(food,IT):
         raw_risk='是' if layer==0 else '否'
         if '生切' in nm or '高危' in d['菜名']: raw_risk='是（60% 脏食判定）'
         wv=IT.rows.get(nm,{}).get('weight')
+        dish_price=price_dish(parts,IT,craft)   # ★ADR-0030 D-13 菜品补价 [初值]
+        dr=IT.rows.get(nm)
+        if dr is not None and dr.get('value') in (None,''):
+            dr['value']=dish_price; dr['initial']=True
         foods.append([f'FOOD-{rid}',nm,f'工艺{craft}',hunger,sanity,buff_id,'',
             wv if wv is not None else '⛔未给',sh_v,raw_risk,
-            ';'.join(inputs),fac,'⛔未给（25-economy 定价）'])
+            ';'.join(inputs),fac,f'{dish_price} [初值]'])
     return recs,foods,report
 
 def write_recipes_food(food,IT):
@@ -1056,7 +1172,7 @@ def write_recipes_food(food,IT):
 '> **hunger_recover／sanity_recover** 为源稿实点值，由 `22-food 第 1.2 节` 公式推出（首食单调系数 ×1.00、封顶 40）；公式复算差异见本批回执。',
 '> **shelf_life** 是食物腐坏周期**唯一权威列**（`TAB-ITEMS.spoils` 周期段为其派生镜像，见 30-SCHEMA 驱动列声明）；单位游戏日（`INT-GAME-DAY`）。',
 '> **buff_id** 指向下方 buff 定义表（`INT-BUFF-SLOT` 单槽）；**slots** 留空＝体积轨顺延（OPEN-0133）。',
-'> **price_gold** 留 ⛔：定价归 `25-economy`（`INT-PRICE`），本表不预判。',
+'> **price_gold** ★2026-11-12 已补价（`OPEN-0179` 结 → `ADR-0030` D-13）：菜品价 = round(食材成本 × 工艺倍率 × 1.5)，最低 2 金币，全部 `[初值]` 交玩测；定价规则归 `25-economy`（`INT-PRICE`），本表为消费方落值。',
 ]
     n1=write_file('30-DATA/38-recipes-food.md','38-recipes-food · TAB-RECIPES 食谱表（60+3）',notes_r,REC_HEADERS,recs)
     txt=open(P('30-DATA/38-recipes-food.md'),encoding='utf-8').read()
