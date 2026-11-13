@@ -1027,7 +1027,9 @@ def write_facilities(build):
     for f in build['extra82']:
         nm=clean(f['设施'])
         if nm in ('锻打台（箭镞模式）','制箭台','弹药箱存储'): 
-            rows.append(['FAC-'+re.sub(r'[^一-鿿A-Za-z0-9]','',nm),nm,'—','—','⛔未给','—','—','⛔',
+            fid82='FAC-'+re.sub(r'[^一-鿿A-Za-z0-9]','',nm)
+            if nm=='制箭台': fid82='FAC-制箭台批量'  # 第三十三批：与图纸行 FAC-制箭台 区分，避免重复 ID
+            rows.append([fid82,nm,'—','—','⛔未给','—','—','⛔',
                 clean(f['产能']),'—','工作台' if '台' in nm else '存储设施','⛔未给',
                 '21-building 第 8.2 节产能模式行（非独立图纸）；成本:'+clean(f['成本'])])
         else:
